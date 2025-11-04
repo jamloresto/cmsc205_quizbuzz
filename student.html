@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<h3>Student</h3>
+<input id="room" placeholder="Room code" value="ABC123" />
+<input id="cid" placeholder="Client ID" value="s-1" />
+<button id="connect">Connect</button>
+<button id="buzz">BUZZ!</button>
+<pre id="log"></pre>
+<script>
+let ws;
+const log = (x)=>document.getElementById('log').textContent += x+"\n";
+document.getElementById('connect').onclick = ()=>{
+  const room = document.getElementById('room').value.toUpperCase();
+  const cid = document.getElementById('cid').value;
+  ws = new WebSocket(`ws://localhost:8000/ws/${room}?role=student&clientId=${cid}`);
+  ws.onmessage = (e)=>log("← "+e.data);
+  ws.onopen = ()=>log("connected");
+};
+document.getElementById('buzz').onclick = ()=>{
+  const msg = { type:"buzz", msgId: crypto.randomUUID(), clientTs: Date.now() };
+  ws?.send(JSON.stringify(msg));
+  log("→ "+JSON.stringify(msg));
+};
+</script>

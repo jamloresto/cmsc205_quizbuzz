@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<h3>Teacher</h3>
+<input id="room" value="ABC123" />
+<input id="tid" value="t-001" />
+<button id="create">Create Room</button>
+<button id="connect">Connect</button>
+<button id="start">Start Round</button>
+<button id="lock">Lock</button>
+<pre id="log"></pre>
+<script>
+const api = (path, body)=>fetch(`http://localhost:8000${path}`,{
+  method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body)
+}).then(r=>r.json());
+let ws, room="ABC123", tid="t-001";
+const log = (x)=>document.getElementById('log').textContent += x+"\n";
+document.getElementById('create').onclick = async ()=>{
+  room = document.getElementById('room').value.toUpperCase();
+  tid = document.getElementById('tid').value;
+  const r = await api("/rooms", { room_code: room, teacher_id: tid });
+  log(JSON.stringify(r));
+};
+document.getElementById('connect').onclick = ()=>{
+  room = document.getElementById('room').value.toUpperCase();
+  ws = new WebSocket(`ws://localhost:8000/ws/${room}?role=teacher&clientId=${tid}`);
+  ws.onmessage = (e)=>log("← "+e.data);
+  ws.onopen = ()=>log("connected");
+};
+document.getElementById('start').onclick = async ()=>{
+  const r = await api(`/rooms/${room}/start`, {});
+  log(JSON.stringify(r));
+};
+document.getElementById('lock').onclick = async ()=>{
+  const r = await api(`/rooms/${room}/lock`, {});
+  log(JSON.stringify(r));
+};
+</script>
